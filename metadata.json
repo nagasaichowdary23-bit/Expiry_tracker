@@ -1,0 +1,6 @@
+{
+  "name": "Freshness Pocket Keeper",
+  "description": "Stay Fresh. Save More. Waste Less. Smart product inventory, expiry tracking, Freshness AI, and global Family Connect.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

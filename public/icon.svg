@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#059669"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="url(#emeraldGrad)" opacity="0.25"/>
+  <path d="M368 136C272 136 178 192 152 292C142 330 156 364 188 378C220 392 274 374 318 326C356 284 372 208 368 136Z" fill="#ECFDF5"/>
+  <path d="M168 358C214 294 268 238 336 184" stroke="#059669" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="348" cy="348" r="44" fill="#A7F3D0"/>
+  <path d="M332 348L344 360L368 334" stroke="#065F46" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="emeraldGrad" x1="44" y1="44" x2="468" y2="468" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34D399"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+</svg>
