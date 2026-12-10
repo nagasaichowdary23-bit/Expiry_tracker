@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freshness Pocket Keeper — Stay Fresh. Save More. Waste Less.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M44 18C30 18 20 26 20 40c0 2.5.4 4.8 1.2 6.8C35 46.2 46 36 46 21c0-1-.7-3-2-3z' fill='%23ffffff'/%3E%3Cpath d='M22 44c4-7 10-12 17-16' stroke='%23059669' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <meta name="description" content="Stay Fresh. Save More. Waste Less. Smart inventory management, expiry tracking, Freshness AI, and Family Connect." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-text: #065f46;
+      --mint: #34d399;
+      --amber-soft: #fffbeb;
+      --amber-text: #b45309;
+      --orange-soft: #fff7ed;
+      --orange-text: #c2410c;
+      --rose-soft: #fff1f2;
+      --rose-text: #be123c;
+      --sky-soft: #f0f9ff;
+      --sky-text: #0369a1;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 10px 26px rgba(15, 23, 42, 0.05);
+    }
+
+    html.dark {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-2: #27272a;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-text: #6ee7b7;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-text: #fcd34d;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+      --orange-text: #fdba74;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-text: #fda4af;
+      --sky-soft: rgba(14, 165, 233, 0.14);
+      --sky-text: #7dd3fc;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+    }
+    .btn-danger {
+      background: var(--rose-soft);
+      border-color: transparent;
+      color: var(--rose-text);
+    }
+    .btn-soft {
+      background: var(--emerald-soft);
+      border-color: transparent;
+      color: var(--emerald-text);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--emerald);
+      outline-offset: 1px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-safe { background: var(--emerald-soft); color: var(--emerald-text); }
+    .b-soon { background: var(--amber-soft); color: var(--amber-text); }
+    .b-urgent { background: var(--orange-soft); color: var(--orange-text); }
+    .b-expired { background: var(--rose-soft); color: var(--rose-text); }
+    .b-info { background: var(--sky-soft); color: var(--sky-text); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #059669, #34d399);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-name { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; margin: 0; }
+    .brand-tag { font-size: 11px; color: var(--muted); margin: 0; }
+
+    /* Landing Header & Sections */
+    .landing-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dark .landing-nav { background: rgba(9, 9, 11, 0.9); }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      flex-wrap: wrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a { color: inherit; text-decoration: none; }
+    .nav-links a:hover { color: var(--emerald); }
+
+    .hero-section {
+      padding: 56px 0 40px;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 55%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .hero-title {
+      font-size: clamp(28px, 4.2vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px 0;
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: var(--muted);
+      margin: 0 0 24px 0;
+      max-width: 580px;
+    }
+
+    .section { padding: 48px 0; border-top: 1px solid var(--border); }
+    .section-title { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 8px 0; }
+    .section-sub { font-size: 14px; color: var(--muted); margin: 0 0 26px 0; max-width: 660px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .faq-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      border: none;
+      border-radius: 0;
+      padding: 15px 18px;
+      font-size: 14px;
+    }
+    .faq-ans { padding: 0 18px 16px; font-size: 13px; color: var(--muted); }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+    }
+    .sidebar {
+      width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-nav {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .side-btn {
+      width: 100%;
+      justify-content: flex-start;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .side-btn.active {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      font-weight: 700;
+    }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .app-content {
+      padding: 24px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .mobile-menu-bar { display: none; }
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-bar { display: inline-flex; }
+    }
+
+    .mode-banner {
+      padding: 8px 24px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .mode-demo { background: var(--amber-soft); color: var(--amber-text); }
+    .mode-live { background: var(--emerald-soft); color: var(--emerald-text); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-num { font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .list-stack { display: flex; flex-direction: column; gap: 10px; }
+    .row-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-cell {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 72px;
+      padding: 6px;
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .cal-cell.selected { border-color: var(--emerald); background: var(--emerald-soft); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--emerald);
+      border-radius: 999px;
+    }
+
+    @media print {
+      .sidebar, .app-topbar, .mode-banner, .landing-nav, button, .btn { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { box-shadow: none; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================= LANDING PAGE VIEW ======================= -->
+  <div id="landingView">
+    <header class="landing-nav">
+      <div class="wrap nav-inner">
+        <a href="#top" class="brand">
+          <div class="logo-mark">FP</div>
+          <div>
+            <p class="brand-name">Freshness Pocket Keeper</p>
+            <p class="brand-tag">Stay Fresh. Save More. Waste Less.</p>
+          </div>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#family-connect">Family Connect</a>
+          <a href="#freshness-ai">Freshness AI</a>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="landingThemeBtn" class="btn-sm">Dark Mode</button>
+          <button type="button" id="openDemoLandingBtn" class="btn-sm btn-soft">Interactive Demo</button>
+          <button type="button" id="openLoginLandingBtn" class="btn-sm">Login</button>
+          <button type="button" id="openRegisterLandingBtn" class="btn-sm btn-primary">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero-section">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="badge b-safe" style="margin-bottom:14px;">Smart Household Inventory &amp; Family Care</span>
+            <h1 class="hero-title">Take Control of Your Products. Care for Your Family. Reduce Waste.</h1>
+            <p class="hero-sub">
+              Your intelligent companion for expiry tracking, smart reminders, family inventory management, Parent Care monitoring, and waste reduction.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" id="heroStartBtn" class="btn-primary">Get Started Free</button>
+              <button type="button" id="heroDemoBtn" class="btn-soft">Try Interactive Demo</button>
+              <a href="#features" class="btn">Explore Features</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+              <strong style="font-size:14px;">Live Household Snapshot</strong>
+              <span class="badge b-info">Local Storage Synced</span>
+            </div>
+            <div class="list-stack">
+              <div class="row-card">
+                <div>
+                  <p style="margin:0; font-weight:700; font-size:13px;">Fresh Baby Spinach</p>
+                  <p style="margin:0; font-size:12px; color:var(--muted);">Refrigerator · 250 g</p>
+                </div>
+                <span class="badge b-urgent">Expires today</span>
+              </div>
+              <div class="row-card">
+                <div>
+                  <p style="margin:0; font-weight:700; font-size:13px;">Organic Whole Milk</p>
+                  <p style="margin:0; font-size:12px; color:var(--muted);">Refrigerator · 1 L</p>
+                </div>
+                <span class="badge b-urgent">In 2 days</span>
+              </div>
+              <div class="row-card">
+                <div>
+                  <p style="margin:0; font-weight:700; font-size:13px;">Vitamin D3 2000 IU (Parent Care)</p>
+                  <p style="margin:0; font-size:12px; color:var(--muted);">Medicine cabinet · 1 bottle</p>
+                </div>
+                <span class="badge b-safe">Safe (45d left)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Demo vs Actual App Split -->
+      <section class="section">
+        <div class="wrap">
+          <h2 class="section-title">Choose Interactive Demo or Actual App</h2>
+          <p class="section-sub">Try sample household data right away in Demo Mode, or create your own Account ID with a 6-character password to manage your personal and family inventory.</p>
+          <div class="grid-2">
+            <div class="card">
+              <span class="badge b-soon" style="margin-bottom:10px;">Sample Sandbox</span>
+              <h3 style="margin:0 0 8px 0;">Interactive Demo Sandbox</h3>
+              <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">
+                Explore preloaded groceries, medicines, expiry calendar, Parent Care alerts, Freshness AI, and analytics without registering. Reset sample data anytime.
+              </p>
+              <button type="button" id="cardDemoBtn" class="btn-soft">Launch Interactive Demo</button>
+            </div>
+            <div class="card">
+              <span class="badge b-safe" style="margin-bottom:10px;">Personal Workspace</span>
+              <h3 style="margin:0 0 8px 0;">Actual Freshness App</h3>
+              <p style="font-size:13px; color:var(--muted); margin:0 0 16px 0;">
+                Register with just your name and a 6+ character password (no mandatory email or phone), get a unique Account ID (FPK-XXXX-XXX) &amp; Recovery Code, and save your own household inventory.
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="cardRegisterBtn" class="btn-primary">Create Account</button>
+                <button type="button" id="cardLoginBtn">Login with Account ID</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="wrap">
+          <h2 class="section-title">Key Features</h2>
+          <p class="section-sub">Everything your household needs to track expiry dates, care for loved ones, and cut waste.</p>
+          <div class="grid-3">
+            <div class="card">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Smart Expiry Engine</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Automatically buckets items into Expired, Today, Within 3 Days, Within 7 Days, and Safe using your local calendar date.</p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Barcode &amp; Quick Add</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Look up common packaged barcodes or enter item name, brand, category, storage location, quantity, price, and printed expiry date.</p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Interactive Expiry Calendar</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Inspect the entire month at a glance and click any highlighted date to see which groceries or medicines expire that day.</p>
+            </div>
+            <div class="card" id="family-connect">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Family Connect &amp; Parent Care</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Share invite codes with Viewer or Manager roles and monitor loved ones' households with clear GREEN / YELLOW / RED health status.</p>
+            </div>
+            <div class="card" id="freshness-ai">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Freshness AI Safety Advisor</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Prioritizes urgent safe ingredients, suggests meals from safe stock, and strictly warns against consuming expired food or medicine.</p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 6px 0; font-size:16px;">Waste Analytics &amp; Exports</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Track saved vs wasted items, money saved, category distribution, and export CSV, JSON backups, or printable PDF reports.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="section">
+        <div class="wrap">
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-sub">Three straightforward steps to keep every shelf fresh.</p>
+          <div class="grid-3">
+            <div class="card">
+              <span class="badge b-safe">Step 1</span>
+              <h3 style="margin:10px 0 6px 0; font-size:16px;">Create Account or Open Demo</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Get an instant Account ID (FPK-XXXX-XXX) with a 6-character password or start in the Interactive Demo sandbox.</p>
+            </div>
+            <div class="card">
+              <span class="badge b-safe">Step 2</span>
+              <h3 style="margin:10px 0 6px 0; font-size:16px;">Log Groceries &amp; Medicines</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Track fridge, freezer, pantry, and medicine cabinet quantities along with printed expiry dates.</p>
+            </div>
+            <div class="card">
+              <span class="badge b-safe">Step 3</span>
+              <h3 style="margin:10px 0 6px 0; font-size:16px;">Use First, Restock Smartly</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">Act on expiry alerts, send low-stock items to your Shopping List, and monitor Parent Care effortlessly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="section">
+        <div class="wrap" style="max-width:820px;">
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <p class="section-sub">Clear answers about privacy, Family Connect, and standalone HTML persistence.</p>
+          <div id="faqContainer"></div>
+        </div>
+      </section>
+
+      <section id="contact" class="section">
+        <div class="wrap" style="max-width:760px;">
+          <div class="card">
+            <h2 class="section-title" style="font-size:22px;">Contact &amp; Feedback</h2>
+            <p class="section-sub" style="margin-bottom:16px;">Send us a message or feedback directly from the app.</p>
+            <form id="contactForm">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cName">Your Name</label>
+                  <input id="cName" type="text" required placeholder="Enter your name" />
+                </div>
+                <div class="field">
+                  <label for="cEmail">Optional Contact</label>
+                  <input id="cEmail" type="text" placeholder="Optional email or note" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="cMsg">Message</label>
+                <textarea id="cMsg" rows="3" required placeholder="How can we help?"></textarea>
+              </div>
+              <div id="cStatus" class="hidden" style="margin-bottom:12px;"></div>
+              <button type="submit" class="btn-primary">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer style="border-top:1px solid var(--border); padding:28px 0; background:var(--surface);">
+      <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:14px;">Freshness Pocket Keeper</strong>
+          <p style="margin:2px 0 0; font-size:12px; color:var(--muted);">Stay Fresh. Save More. Waste Less.</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted);">
+          <a href="#features" style="color:inherit;">Features</a>
+          <a href="#family-connect" style="color:inherit;">Family Connect</a>
+          <a href="#faq" style="color:inherit;">FAQ</a>
+          <button type="button" id="footerDemoBtn" class="btn-sm">Interactive Demo</button>
+          <button type="button" id="footerPrintBtn" class="btn-sm">Print / Save PDF</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================= WORKSPACE APP SHELL ======================= -->
+  <div id="appView" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div style="padding:16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <div class="brand">
+          <div class="logo-mark">FP</div>
+          <div>
+            <p class="brand-name">Freshness</p>
+            <p class="brand-tag" id="sidebarSub">Pocket Keeper</p>
+          </div>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="mobile-menu-bar btn-sm">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div style="padding:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="sideThemeBtn" class="btn-sm">Dark Mode</button>
+        <button type="button" id="sideHomeBtn" class="btn-sm">Landing Page</button>
+        <button type="button" id="sideLogoutBtn" class="btn-sm btn-danger">Sign Out / Exit</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div id="modeBanner" class="mode-banner mode-demo">
+        <span id="modeBannerText">Interactive Demo Environment</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="bannerResetBtn" class="btn-sm">Reset Sample Data</button>
+          <button type="button" id="bannerSwitchLiveBtn" class="btn-sm btn-primary">Switch to Actual App</button>
+        </div>
+      </div>
+
+      <header class="app-topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" id="openSidebarBtn" class="mobile-menu-bar btn-sm">Menu</button>
+          <div>
+            <strong id="pageHeading" style="font-size:16px;">Dashboard</strong>
+            <div id="userSubtitle" style="font-size:12px; color:var(--muted);"></div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="topAddProductBtn" class="btn-primary btn-sm">+ Add Product</button>
+          <button type="button" id="topPrintBtn" class="btn-sm">Save PDF</button>
+          <button type="button" id="topCsvBtn" class="btn-sm">Export CSV</button>
+        </div>
+      </header>
+
+      <main id="appContent" class="app-content"></main>
+    </div>
+  </div>
+
+  <!-- ======================= AUTH MODAL ======================= -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong id="authTitle" style="font-size:18px;">Sign In</strong>
+        <button type="button" id="closeAuthBtn" class="btn-sm">✕</button>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-bottom:16px;">
+        <button type="button" id="tabAuthLogin" class="btn-sm" style="flex:1;">Login</button>
+        <button type="button" id="tabAuthRegister" class="btn-sm" style="flex:1;">Register</button>
+        <button type="button" id="tabAuthRecover" class="btn-sm" style="flex:1;">Recover</button>
+      </div>
+
+      <div id="authError" class="badge b-expired hidden" style="width:100%; justify-content:flex-start; margin-bottom:12px; white-space:normal;"></div>
+      <div id="authCreatedCard" class="card hidden" style="background:var(--emerald-soft); border-color:transparent; margin-bottom:14px;"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="field">
+          <label for="lAccountId">Account ID</label>
+          <input id="lAccountId" type="text" required placeholder="e.g. FPK-4821-K9M" />
+        </div>
+        <div class="field">
+          <label for="lPassword">Password (min 6 chars)</label>
+          <input id="lPassword" type="password" required minlength="6" placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:6px;">Sign In</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <label for="rFullName">Full Name (No phone or email required)</label>
+          <input id="rFullName" type="text" required minlength="2" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="field">
+          <label for="rPassword">Password (at least 6 characters)</label>
+          <input id="rPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <div class="field">
+          <label for="rConfirm">Confirm Password</label>
+          <input id="rConfirm" type="password" required minlength="6" placeholder="Repeat password" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:6px;">Create Account &amp; Generate ID</button>
+      </form>
+
+      <!-- Recover Form -->
+      <form id="recoverForm" class="hidden">
+        <p style="font-size:12px; color:var(--muted); margin:0 0 12px;">Enter your Account ID and one-time Recovery Code to set a new 6+ character password.</p>
+        <div class="field">
+          <label for="recAccountId">Account ID</label>
+          <input id="recAccountId" type="text" required placeholder="FPK-XXXX-XXX" />
+        </div>
+        <div class="field">
+          <label for="recCode">Recovery Code</label>
+          <input id="recCode" type="text" required placeholder="REC-XXXXXX" />
+        </div>
+        <div class="field">
+          <label for="recNewPass">New Password (min 6 chars)</label>
+          <input id="recNewPass" type="password" required minlength="6" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= ADD/EDIT PRODUCT MODAL ======================= -->
+  <div id="productModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong id="productModalTitle" style="font-size:17px;">Add Product</strong>
+        <button type="button" id="closeProductModalBtn" class="btn-sm">✕</button>
+      </div>
+      <form id="productForm">
+        <input type="hidden" id="pmId" />
+        <div class="field">
+          <label for="pmBarcode">Quick Barcode Preset (Optional)</label>
+          <select id="pmBarcode">
+            <option value="">— Manual entry —</option>
+            <option value="8901058851234|Organic Whole Milk|MeadowPure|Dairy|1|L|4.99">8901058851234 — Organic Whole Milk</option>
+            <option value="0041196012345|Fresh Baby Spinach|GreenLeaf Farms|Vegetables|250|g|3.49">0041196012345 — Fresh Baby Spinach</option>
+            <option value="5012345678900|Vitamin D3 2000 IU|NutriCare|Medicines|1|bottle|14.50">5012345678900 — Vitamin D3 2000 IU</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pmName">Product Name</label>
+          <input id="pmName" type="text" required placeholder="e.g. Organic Whole Milk" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pmBrand">Brand</label>
+            <input id="pmBrand" type="text" placeholder="Optional" />
+          </div>
+          <div class="field">
+            <label for="pmCategory">Category</label>
+            <select id="pmCategory">
+              <option>Vegetables</option><option>Fruits</option><option>Dairy</option>
+              <option>Medicines</option><option>Packaged food</option><option>Beverages</option>
+              <option>Personal care</option><option>Household supplies</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="pmLocation">Storage Location</label>
+            <select id="pmLocation">
+              <option>Refrigerator</option><option>Freezer</option><option>Pantry</option>
+              <option>Medicine cabinet</option><option>Kitchen shelf</option><option>Bathroom</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pmExpiry">Expiry Date</label>
+            <input id="pmExpiry" type="date" required />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="pmQty">Quantity</label>
+            <input id="pmQty" type="number" min="0" step="1" value="1" required />
+          </div>
+          <div class="field">
+            <label for="pmUnit">Unit</label>
+            <input id="pmUnit" type="text" value="pcs" required />
+          </div>
+          <div class="field">
+            <label for="pmPrice">Price</label>
+            <input id="pmPrice" type="number" min="0" step="0.01" value="4.50" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="pmNotes">Notes</label>
+          <input id="pmNotes" type="text" placeholder="Storage or dosage reminder" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_KEY = 'fpk_complete_html_v1';
+      const THEME_KEY = 'fpk_complete_theme';
+
+      function dateOffset(days) {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function daysUntil(dateStr) {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const parts = String(dateStr || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return 0;
+        const t = new Date(parts[0], parts[1] - 1, parts[2]);
+        return Math.round((t.getTime() - now.getTime()) / 86400000);
+      }
+
+      function classify(days) {
+        if (days < 0) return { label: 'Expired (' + Math.abs(days) + 'd ago)', badge: 'b-expired', bucket: 'expired' };
+        if (days === 0) return { label: 'Expires today', badge: 'b-urgent', bucket: 'today' };
+        if (days <= 3) return { label: 'In ' + days + ' day(s)', badge: 'b-urgent', bucket: 'very_soon' };
+        if (days <= 7) return { label: 'In ' + days + ' days', badge: 'b-soon', bucket: 'soon' };
+        return { label: 'Safe (' + days + 'd left)', badge: 'b-safe', bucket: 'safe' };
+      }
+
+      function randomId(prefix, len) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return prefix + out;
+      }
+
+      function simpleHash(str) {
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+        return 'h_' + (h >>> 0).toString(16);
+      }
+
+      function sampleProducts() {
+        return [
+          { id: 'p1', name: 'Fresh Baby Spinach', brand: 'GreenLeaf Farms', category: 'Vegetables', location: 'Refrigerator', qty: 1, unit: 'pack', price: 3.49, expiryDate: dateOffset(0), status: 'active', notes: 'Use in smoothie or omelet today' },
+          { id: 'p2', name: 'Organic Whole Milk', brand: 'MeadowPure', category: 'Dairy', location: 'Refrigerator', qty: 1, unit: 'L', price: 4.99, expiryDate: dateOffset(2), status: 'active', notes: 'Check seal before pouring' },
+          { id: 'p3', name: 'Greek Plain Yogurt', brand: 'Aegean Dairy', category: 'Dairy', location: 'Refrigerator', qty: 2, unit: 'tub', price: 5.29, expiryDate: dateOffset(5), status: 'active', notes: 'Top shelf' },
+          { id: 'p4', name: 'Vitamin D3 2000 IU', brand: 'NutriCare', category: 'Medicines', location: 'Medicine cabinet', qty: 1, unit: 'bottle', price: 14.50, expiryDate: dateOffset(45), status: 'active', notes: 'Daily morning supplement' },
+          { id: 'p5', name: 'Sourdough Loaf', brand: 'Artisan Hearth', category: 'Packaged food', location: 'Pantry', qty: 1, unit: 'loaf', price: 5.99, expiryDate: dateOffset(-1), status: 'active', notes: 'Inspect and discard if stale' },
+          { id: 'p6', name: 'Almond Butter', brand: 'RoastCraft', category: 'Packaged food', location: 'Pantry', qty: 1, unit: 'jar', price: 9.99, expiryDate: dateOffset(62), status: 'active', notes: '' }
+        ];
+      }
+
+      function sampleShopping() {
+        return [
+          { id: 's1', name: 'Organic Whole Milk (1 L)', category: 'Dairy', done: false },
+          { id: 's2', name: 'Fresh Baby Spinach (1 pack)', category: 'Vegetables', done: false },
+          { id: 's3', name: 'Honeycrisp Apples (6 pcs)', category: 'Fruits', done: true }
+        ];
+      }
+
+      function defaultDB() {
+        return {
+          users: [],
+          currentUserId: null,
+          demoMode: false,
+          activeTab: 'dashboard',
+          currency: 'USD',
+          remindDays: [7, 3, 1, 0],
+          demo: {
+            products: sampleProducts(),
+            shopping: sampleShopping(),
+            activity: ['Loaded sample household inventory.']
+          },
+          creatorLinks: [
+            { code: 'FPK-JOIN-HOME', label: 'Family Welcome Link', uses: 2 }
+          ],
+          familyInvites: [
+            { code: 'FAM-PARENT-01', role: 'Viewer', memberName: 'Amma (Bengaluru)', status: 'Connected' }
+          ],
+          parentItems: [
+            { name: 'Metformin 500mg', category: 'Medicines', daysLeft: 18, location: 'Medicine cabinet' },
+            { name: 'Fresh Curd / Yogurt', category: 'Dairy', daysLeft: 1, location: 'Refrigerator' },
+            { name: 'Vitamin B12', category: 'Medicines', daysLeft: -2, location: 'Medicine cabinet' }
+          ],
+          aiHistory: []
+        };
+      }
+
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(DB_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.users) && parsed.demo) return parsed;
+          }
+        } catch (e) {}
+        return defaultDB();
+      }
+
+      let db = loadDB();
+      function saveDB() {
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+      }
+
+      function getCurrentUser() {
+        if (!db.currentUserId) return null;
+        return db.users.find(function (u) { return u.id === db.currentUserId; }) || null;
+      }
+
+      function getActiveStore() {
+        const user = getCurrentUser();
+        if (db.demoMode || !user) return db.demo;
+        return user.store;
+      }
+
+      function money(val) {
+        const symbols = { USD: '$', INR: '₹', GBP: '£', EUR: '€', CAD: 'C$', AUD: 'A$' };
+        const sym = symbols[db.currency] || '$';
+        return sym + Number(val || 0).toFixed(2);
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (k === 'class') node.className = attrs[k];
+            else if (k === 'style') node.setAttribute('style', attrs[k]);
+            else node.setAttribute(k, attrs[k]);
+          });
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+      function addActivity(msg) {
+        const store = getActiveStore();
+        store.activity.unshift(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' — ' + msg);
+        if (store.activity.length > 20) store.activity.length = 20;
+      }
+
+      // Theme
+      let theme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        const label = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        ['landingThemeBtn', 'sideThemeBtn'].forEach(function (id) {
+          const b = document.getElementById(id);
+          if (b) b.textContent = label;
+        });
+      }
+      function toggleTheme() {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem(THEME_KEY, theme);
+        applyTheme();
+      }
+      applyTheme();
+      document.getElementById('landingThemeBtn').addEventListener('click', toggleTheme);
+      document.getElementById('sideThemeBtn').addEventListener('click', toggleTheme);
+
+      // FAQs
+      const FAQS = [
+        ['Do I need an email address or phone number?', 'No. Account registration requires only your full name and a 6+ character password. A unique Account ID and Recovery Code are generated for you automatically.'],
+        ['How does this standalone HTML file save data?', 'Everything—your accounts, inventory, shopping list, calendar dates, and preferences—is stored safely in your browser localStorage, so it works offline even from your desktop.'],
+        ['How is Demo Mode separated from Actual App mode?', 'Demo Mode uses isolated sample household records that you can reset anytime, while your Actual App account keeps your personal inventory and activity separate.'],
+        ['How does Freshness AI handle expired items?', 'Freshness AI strictly reads your tracked inventory and always warns you to inspect or discard expired food and expired medicines instead of consuming them.']
+      ];
+      const faqContainer = document.getElementById('faqContainer');
+      FAQS.forEach(function (pair, idx) {
+        const item = el('div', { class: 'faq-item' });
+        const btn = el('button', { type: 'button', class: 'faq-btn' }, pair[0]);
+        const arrow = el('span', {}, idx === 0 ? '−' : '+');
+        btn.appendChild(arrow);
+        const ans = el('div', { class: idx === 0 ? 'faq-ans' : 'faq-ans hidden' }, pair[1]);
+        btn.addEventListener('click', function () {
+          const isHidden = ans.classList.contains('hidden');
+          ans.classList.toggle('hidden', !isHidden);
+          arrow.textContent = isHidden ? '−' : '+';
+        });
+        item.appendChild(btn);
+        item.appendChild(ans);
+        faqContainer.appendChild(item);
+      });
+
+      // Contact form
+      document.getElementById('contactForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const st = document.getElementById('cStatus');
+        st.className = 'badge b-safe';
+        st.textContent = 'Thank you, ' + document.getElementById('cName').value.trim() + '! Your note was recorded locally in this standalone HTML file.';
+        document.getElementById('contactForm').reset();
+      });
+
+      // Navigation between Landing / Demo / Actual App
+      function syncRootView() {
+        const user = getCurrentUser();
+        const inApp = db.demoMode || Boolean(user);
+        document.getElementById('landingView').classList.toggle('hidden', inApp);
+        document.getElementById('appView').classList.toggle('hidden', !inApp);
+        if (inApp) renderApp();
+      }
+
+      function openDemo() {
+        db.demoMode = true;
+        db.activeTab = 'dashboard';
+        saveDB();
+        syncRootView();
+      }
+
+      function exitToLanding() {
+        db.demoMode = false;
+        saveDB();
+        syncRootView();
+      }
+
+      ['openDemoLandingBtn', 'heroDemoBtn', 'cardDemoBtn', 'footerDemoBtn'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', openDemo);
+      });
+      document.getElementById('footerPrintBtn').addEventListener('click', function () { window.print(); });
+      document.getElementById('topPrintBtn').addEventListener('click', function () { window.print(); });
+
+      // Auth Modal Logic
+      const authModal = document.getElementById('authModal');
+      function showAuthModal(tab) {
+        document.getElementById('authError').classList.add('hidden');
+        document.getElementById('authCreatedCard').classList.add('hidden');
+        switchAuthTab(tab || 'login');
+        authModal.classList.remove('hidden');
+      }
+      function hideAuthModal() { authModal.classList.add('hidden'); }
+      function switchAuthTab(tab) {
+        document.getElementById('authTitle').textContent =
+          tab === 'register' ? 'Create Account' : tab === 'recover' ? 'Account Recovery' : 'Sign In with Account ID';
+        document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+        document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+        document.getElementById('recoverForm').classList.toggle('hidden', tab !== 'recover');
+        document.getElementById('tabAuthLogin').className = 'btn-sm' + (tab === 'login' ? ' btn-primary' : '');
+        document.getElementById('tabAuthRegister').className = 'btn-sm' + (tab === 'register' ? ' btn-primary' : '');
+        document.getElementById('tabAuthRecover').className = 'btn-sm' + (tab === 'recover' ? ' btn-primary' : '');
+      }
+
+      ['openLoginLandingBtn', 'cardLoginBtn'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () { showAuthModal('login'); });
+      });
+      ['openRegisterLandingBtn', 'heroStartBtn', 'cardRegisterBtn', 'bannerSwitchLiveBtn'].forEach(function (id) {
+        document.getElementById(id).addEventListener('click', function () { showAuthModal('register'); });
+      });
+      document.getElementById('closeAuthBtn').addEventListener('click', hideAuthModal);
+      document.getElementById('tabAuthLogin').addEventListener('click', function () { switchAuthTab('login'); });
+      document.getElementById('tabAuthRegister').addEventListener('click', function () { switchAuthTab('register'); });
+      document.getElementById('tabAuthRecover').addEventListener('click', function () { switchAuthTab('recover'); });
+
+      function showAuthErr(msg) {
+        const err = document.getElementById('authError');
+        err.textContent = msg;
+        err.classList.remove('hidden');
+      }
+
+      document.getElementById('registerForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('rFullName').value.trim();
+        const pass = document.getElementById('rPassword').value;
+        const conf = document.getElementById('rConfirm').value;
+        if (name.length < 2) return showAuthErr('Full name must be at least 2 characters.');
+        if (pass.length < 6) return showAuthErr('Password must be at least 6 characters.');
+        if (pass !== conf) return showAuthErr('Passwords do not match.');
+
+        const accountId = 'FPK-' + Math.floor(1000 + Math.random() * 9000) + '-' + randomId('', 3);
+        const recoveryCode = randomId('REC-', 6);
+        const userId = 'u_' + Date.now();
+        const isCreator = db.users.length === 0;
+        const newUser = {
+          id: userId,
+          accountId: accountId,
+          fullName: name,
+          passwordHash: simpleHash(pass),
+          recoveryHash: simpleHash(recoveryCode),
+          isCreator: isCreator,
+          createdAt: new Date().toISOString(),
+          store: {
+            products: [],
+            shopping: [{ id: 's_' + Date.now(), name: 'Fresh Groceries', category: 'Vegetables', done: false }],
+            activity: ['Created account ' + accountId + '.']
+          }
+        };
+        db.users.push(newUser);
+        db.currentUserId = userId;
+        db.demoMode = false;
+        db.activeTab = 'dashboard';
+        saveDB();
+
+        const box = document.getElementById('authCreatedCard');
+        clear(box);
+        box.appendChild(el('strong', { style: 'display:block; margin-bottom:4px;' }, 'Account Created! Save your credentials:'));
+        box.appendChild(el('div', { style: 'font-size:13px;' }, 'Account ID: ' + accountId));
+        box.appendChild(el('div', { style: 'font-size:13px; margin-bottom:8px;' }, 'Recovery Code: ' + recoveryCode));
+        const contBtn = el('button', { type: 'button', class: 'btn-primary btn-sm' }, 'Enter Dashboard');
+        contBtn.addEventListener('click', function () {
+          hideAuthModal();
+          syncRootView();
+        });
+        box.appendChild(contBtn);
+        box.classList.remove('hidden');
+        document.getElementById('authError').classList.add('hidden');
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('lAccountId').value.trim().toUpperCase();
+        const pass = document.getElementById('lPassword').value;
+        const found = db.users.find(function (u) { return u.accountId.toUpperCase() === id; });
+        if (!found || found.passwordHash !== simpleHash(pass)) {
+          return showAuthErr('Invalid Account ID or password.');
+        }
+        db.currentUserId = found.id;
+        db.demoMode = false;
+        db.activeTab = 'dashboard';
+        saveDB();
+        hideAuthModal();
+        syncRootView();
+      });
+
+      document.getElementById('recoverForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('recAccountId').value.trim().toUpperCase();
+        const code = document.getElementById('recCode').value.trim().toUpperCase();
+        const newP = document.getElementById('recNewPass').value;
+        const found = db.users.find(function (u) { return u.accountId.toUpperCase() === id; });
+        if (!found || found.recoveryHash !== simpleHash(code)) {
+          return showAuthErr('Account ID or Recovery Code is invalid.');
+        }
+        if (newP.length < 6) return showAuthErr('Password must be at least 6 characters.');
+        const nextCode = randomId('REC-', 6);
+        found.passwordHash = simpleHash(newP);
+        found.recoveryHash = simpleHash(nextCode);
+        saveDB();
+        const box = document.getElementById('authCreatedCard');
+        clear(box);
+        box.appendChild(el('div', { style: 'font-size:13px;' }, 'Password reset! New Recovery Code: ' + nextCode));
+        box.classList.remove('hidden');
+        document.getElementById('authError').classList.add('hidden');
+      });
+
+      // Sidebar & Topbar actions
+      document.getElementById('openSidebarBtn').addEventListener('click', function () {
+        document.getElementById('sidebar').classList.add('open');
+      });
+      document.getElementById('closeSidebarBtn').addEventListener('click', function () {
+        document.getElementById('sidebar').classList.remove('open');
+      });
+      document.getElementById('sideHomeBtn').addEventListener('click', exitToLanding);
+      document.getElementById('sideLogoutBtn').addEventListener('click', function () {
+        db.demoMode = false;
+        db.currentUserId = null;
+        saveDB();
+        syncRootView();
+      });
+      document.getElementById('bannerResetBtn').addEventListener('click', function () {
+        db.demo.products = sampleProducts();
+        db.demo.shopping = sampleShopping();
+        db.demo.activity = ['Reset sample household data.'];
+        saveDB();
+        renderApp();
+      });
+
+      // Product Add/Edit Modal
+      const productModal = document.getElementById('productModal');
+      function openProductModal(item) {
+        document.getElementById('productModalTitle').textContent = item ? 'Edit Product' : 'Add Product';
+        document.getElementById('pmId').value = item ? item.id : '';
+        document.getElementById('pmBarcode').value = '';
+        document.getElementById('pmName').value = item ? item.name : '';
+        document.getElementById('pmBrand').value = item ? (item.brand || '') : '';
+        document.getElementById('pmCategory').value = item ? item.category : 'Vegetables';
+        document.getElementById('pmLocation').value = item ? item.location : 'Refrigerator';
+        document.getElementById('pmExpiry').value = item ? item.expiryDate : dateOffset(5);
+        document.getElementById('pmQty').value = item ? item.qty : 1;
+        document.getElementById('pmUnit').value = item ? item.unit : 'pcs';
+        document.getElementById('pmPrice').value = item ? (item.price || 0) : 4.50;
+        document.getElementById('pmNotes').value = item ? (item.notes || '') : '';
+        productModal.classList.remove('hidden');
+      }
+      document.getElementById('topAddProductBtn').addEventListener('click', function () { openProductModal(null); });
+      document.getElementById('closeProductModalBtn').addEventListener('click', function () { productModal.classList.add('hidden'); });
+      document.getElementById('pmBarcode').addEventListener('change', function (e) {
+        if (!e.target.value) return;
+        const parts = e.target.value.split('|');
+        document.getElementById('pmName').value = parts[1];
+        document.getElementById('pmBrand').value = parts[2];
+        document.getElementById('pmCategory').value = parts[3];
+        document.getElementById('pmQty').value = parts[4];
+        document.getElementById('pmUnit').value = parts[5];
+        document.getElementById('pmPrice').value = parts[6];
+      });
+
+      document.getElementById('productForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const store = getActiveStore();
+        const id = document.getElementById('pmId').value;
+        const payload = {
+          id: id || ('p_' + Date.now()),
+          name: document.getElementById('pmName').value.trim(),
+          brand: document.getElementById('pmBrand').value.trim(),
+          category: document.getElementById('pmCategory').value,
+          location: document.getElementById('pmLocation').value,
+          expiryDate: document.getElementById('pmExpiry').value,
+          qty: Math.max(0, Number(document.getElementById('pmQty').value) || 0),
+          unit: document.getElementById('pmUnit').value.trim() || 'pcs',
+          price: Math.max(0, Number(document.getElementById('pmPrice').value) || 0),
+          notes: document.getElementById('pmNotes').value.trim(),
+          status: 'active'
+        };
+        if (id) {
+          const idx = store.products.findIndex(function (p) { return p.id === id; });
+          if (idx !== -1) store.products[idx] = Object.assign({}, store.products[idx], payload);
+          addActivity('Updated ' + payload.name);
+        } else {
+          store.products.unshift(payload);
+          addActivity('Added ' + payload.name);
+        }
+        saveDB();
+        productModal.classList.add('hidden');
+        renderApp();
+      });
+
+      // CSV export
+      document.getElementById('topCsvBtn').addEventListener('click', function () {
+        const store = getActiveStore();
+        const rows = [['Name', 'Brand', 'Category', 'Location', 'Quantity', 'Unit', 'Price', 'ExpiryDate', 'Status']];
+        store.products.forEach(function (p) {
+          rows.push([p.name, p.brand, p.category, p.location, p.qty, p.unit, p.price, p.expiryDate, p.status]);
+        });
+        const csv = rows.map(function (r) {
+          return r.map(function (c) { return '"' + String(c || '').replace(/"/g, '""') + '"'; }).join(',');
+        }).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'freshness-inventory.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // Nav tabs definition
+      const TABS = [
+        ['dashboard', 'Dashboard'],
+        ['inventory', 'Inventory'],
+        ['calendar', 'Expiry Calendar'],
+        ['notifications', 'Alerts'],
+        ['family', 'Family Connect'],
+        ['parent', 'Parent Care'],
+        ['shopping', 'Shopping List'],
+        ['ai', 'Freshness AI'],
+        ['analytics', 'Analytics'],
+        ['creator', 'Creator Insights'],
+        ['settings', 'Settings']
+      ];
+
+      let invSearch = '';
+      let invCat = 'All';
+      let selectedCalDate = dateOffset(0);
+
+      function renderProductRow(p, showActions) {
+        const days = daysUntil(p.expiryDate);
+        const cls = classify(days);
+        const row = el('div', { class: 'row-card' });
+        const left = el('div');
+        left.appendChild(el('p', { style: 'margin:0; font-weight:700; font-size:14px;' }, p.name + (p.brand ? ' · ' + p.brand : '')));
+        left.appendChild(el('p', { style: 'margin:2px 0 0; font-size:12px; color:var(--muted);' },
+          p.category + ' · ' + p.location + ' · ' + p.qty + ' ' + p.unit + ' · ' + money(p.price) + ' · Exp: ' + p.expiryDate));
+        if (p.notes) left.appendChild(el('p', { style: 'margin:2px 0 0; font-size:11px; color:var(--muted);' }, p.notes));
+
+        const right = el('div', { style: 'display:flex; gap:6px; align-items:center; flex-wrap:wrap;' });
+        right.appendChild(el('span', { class: 'badge ' + cls.badge }, cls.label));
+
+        if (showActions) {
+          const store = getActiveStore();
+          const consumeBtn = el('button', { type: 'button', class: 'btn-sm' }, 'Consumed');
+          consumeBtn.addEventListener('click', function () {
+            p.status = 'consumed';
+            addActivity('Consumed ' + p.name + ' before expiry');
+            saveDB();
+            renderApp();
+          });
+          const editBtn = el('button', { type: 'button', class: 'btn-sm' }, 'Edit');
+          editBtn.addEventListener('click', function () { openProductModal(p); });
+          const delBtn = el('button', { type: 'button', class: 'btn-sm btn-danger' }, 'Delete');
+          delBtn.addEventListener('click', function () {
+            store.products = store.products.filter(function (x) { return x.id !== p.id; });
+            addActivity('Removed ' + p.name);
+            saveDB();
+            renderApp();
+          });
+          right.appendChild(consumeBtn);
+          right.appendChild(editBtn);
+          right.appendChild(delBtn);
+        }
+        row.appendChild(left);
+        row.appendChild(right);
+        return row;
+      }
+
+      function renderApp() {
+        const user = getCurrentUser();
+        const isDemo = db.demoMode || !user;
+        const store = getActiveStore();
+        const active = store.products.filter(function (p) { return p.status === 'active'; });
+
+        // Top Banner & User info
+        const banner = document.getElementById('modeBanner');
+        banner.className = 'mode-banner ' + (isDemo ? 'mode-demo' : 'mode-live');
+        document.getElementById('modeBannerText').textContent = isDemo
+          ? 'Interactive Demo Sandbox · Sample data stored separately from personal accounts'
+          : 'Actual App Workspace · Signed in as ' + user.fullName + ' (' + user.accountId + ')';
+        document.getElementById('bannerResetBtn').classList.toggle('hidden', !isDemo);
+        document.getElementById('bannerSwitchLiveBtn').classList.toggle('hidden', !isDemo);
+        document.getElementById('sidebarSub').textContent = isDemo ? 'Interactive Demo' : user.accountId;
+        document.getElementById('userSubtitle').textContent = isDemo
+          ? 'Sample Household · Offline Single-File Mode'
+          : 'Welcome back, ' + user.fullName + ' · ' + user.accountId;
+
+        const tabObj = TABS.find(function (t) { return t[0] === db.activeTab; }) || TABS[0];
+        document.getElementById('pageHeading').textContent = tabObj[1];
+
+        // Sidebar Nav
+        const nav = document.getElementById('sidebarNav');
+        clear(nav);
+        TABS.forEach(function (t) {
+          const btn = el('button', { type: 'button', class: 'side-btn' + (db.activeTab === t[0] ? ' active' : '') }, t[1]);
+          btn.addEventListener('click', function () {
+            db.activeTab = t[0];
+            document.getElementById('sidebar').classList.remove('open');
+            saveDB();
+            renderApp();
+          });
+          nav.appendChild(btn);
+        });
+
+        const content = document.getElementById('appContent');
+        clear(content);
+
+        // Compute KPIs
+        let safe = 0, today = 0, d3 = 0, d7 = 0, expired = 0, low = 0;
+        active.forEach(function (p) {
+          const d = daysUntil(p.expiryDate);
+          if (d < 0) expired++;
+          else if (d === 0) { today++; d3++; d7++; }
+          else if (d <= 3) { d3++; d7++; }
+          else if (d <= 7) d7++;
+          else safe++;
+          if (p.qty <= 1) low++;
+        });
+
+        // TAB: DASHBOARD
+        if (db.activeTab === 'dashboard') {
+          const kpis = el('div', { class: 'kpi-grid' });
+          [
+            ['Total Active', active.length],
+            ['Safe (> 7 days)', safe],
+            ['Expiring Today', today],
+            ['Within 3 Days', d3],
+            ['Within 7 Days', d7],
+            ['Expired', expired],
+            ['Low Stock', low]
+          ].forEach(function (pair) {
+            const c = el('div', { class: 'card' });
+            c.appendChild(el('div', { class: 'kpi-lbl' }, pair[0]));
+            c.appendChild(el('div', { class: 'kpi-num' }, pair[1]));
+            kpis.appendChild(c);
+          });
+          content.appendChild(kpis);
+
+          const grid = el('div', { class: 'grid-2' });
+          const timelineCard = el('div', { class: 'card' });
+          timelineCard.appendChild(el('h3', { style: 'margin:0 0 12px; font-size:15px;' }, 'Upcoming Expiry Timeline'));
+          const timelineList = el('div', { class: 'list-stack' });
+          active.slice().sort(function (a, b) { return daysUntil(a.expiryDate) - daysUntil(b.expiryDate); }).slice(0, 6)
+            .forEach(function (p) { timelineList.appendChild(renderProductRow(p, false)); });
+          if (!active.length) timelineList.appendChild(el('p', { style: 'color:var(--muted); font-size:13px;' }, 'No active products yet. Click + Add Product to begin.'));
+          timelineCard.appendChild(timelineList);
+
+          const rightCol = el('div', { class: 'list-stack' });
+          const aiCard = el('div', { class: 'card' });
+          aiCard.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:15px;' }, 'Smart AI Summary'));
+          const urgentNames = active.filter(function (p) { return daysUntil(p.expiryDate) >= 0 && daysUntil(p.expiryDate) <= 3; }).map(function (p) { return p.name; });
+          const expiredNames = active.filter(function (p) { return daysUntil(p.expiryDate) < 0; }).map(function (p) { return p.name; });
+          aiCard.appendChild(el('p', { style: 'font-size:13px; color:var(--muted); margin:0;' },
+            (urgentNames.length ? 'Use first today/soon: ' + urgentNames.join(', ') + '. ' : 'No urgent items expiring within 3 days. ') +
+            (expiredNames.length ? 'Do not consume expired items: ' + expiredNames.join(', ') + '.' : 'Zero expired items in stock.')
+          ));
+
+          const actCard = el('div', { class: 'card' });
+          actCard.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:15px;' }, 'Recent Activity'));
+          const actList = el('div', { class: 'list-stack' });
+          (store.activity || []).slice(0, 5).forEach(function (line) {
+            actList.appendChild(el('div', { style: 'font-size:12px; color:var(--muted);' }, '• ' + line));
+          });
+          actCard.appendChild(actList);
+          rightCol.appendChild(aiCard);
+          rightCol.appendChild(actCard);
+
+          grid.appendChild(timelineCard);
+          grid.appendChild(rightCol);
+          content.appendChild(grid);
+        }
+
+        // TAB: INVENTORY
+        else if (db.activeTab === 'inventory') {
+          const card = el('div', { class: 'card' });
+          const bar = el('div', { style: 'display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;' });
+          const sInp = el('input', { type: 'search', placeholder: 'Search products or brands...', style: 'flex:1; min-width:200px;' });
+          sInp.value = invSearch;
+          sInp.addEventListener('input', function (e) { invSearch = e.target.value; renderApp(); });
+
+          const cSel = el('select', { style: 'width:190px;' });
+          ['All', 'Vegetables', 'Fruits', 'Dairy', 'Medicines', 'Packaged food', 'Beverages', 'Personal care', 'Household supplies'].forEach(function (cat) {
+            const opt = el('option', { value: cat }, cat === 'All' ? 'All Categories' : cat);
+            if (invCat === cat) opt.selected = true;
+            cSel.appendChild(opt);
+          });
+          cSel.addEventListener('change', function (e) { invCat = e.target.value; renderApp(); });
+
+          bar.appendChild(sInp);
+          bar.appendChild(cSel);
+          card.appendChild(bar);
+
+          const list = el('div', { class: 'list-stack' });
+          const filtered = active.filter(function (p) {
+            const mQ = !invSearch.trim() || p.name.toLowerCase().includes(invSearch.toLowerCase()) || (p.brand || '').toLowerCase().includes(invSearch.toLowerCase());
+            const mC = invCat === 'All' || p.category === invCat;
+            return mQ && mC;
+          }).sort(function (a, b) { return daysUntil(a.expiryDate) - daysUntil(b.expiryDate); });
+
+          filtered.forEach(function (p) { list.appendChild(renderProductRow(p, true)); });
+          if (!filtered.length) list.appendChild(el('p', { style: 'text-align:center; color:var(--muted); padding:24px;' }, 'No matching active items.'));
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: CALENDAR
+        else if (db.activeTab === 'calendar') {
+          const card = el('div', { class: 'card' });
+          const now = new Date();
+          const year = now.getFullYear(), month = now.getMonth();
+          card.appendChild(el('h3', { style: 'margin:0 0 12px; font-size:16px;' },
+            now.toLocaleString(undefined, { month: 'long', year: 'numeric' }) + ' — Expiry Calendar'));
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const firstDay = new Date(year, month, 1).getDay();
+          const cal = el('div', { class: 'cal-grid' });
+          ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (d) {
+            cal.appendChild(el('div', { style: 'font-size:11px; font-weight:700; color:var(--muted); text-align:center; padding-bottom:4px;' }, d));
+          });
+          for (let b = 0; b < firstDay; b++) cal.appendChild(el('div'));
+          for (let day = 1; day <= daysInMonth; day++) {
+            const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+            const matches = active.filter(function (p) { return p.expiryDate === iso; });
+            const cell = el('div', { class: 'cal-cell' + (selectedCalDate === iso ? ' selected' : '') });
+            cell.appendChild(el('strong', {}, String(day)));
+            if (matches.length) cell.appendChild(el('span', { class: 'badge b-urgent', style: 'font-size:10px; padding:2px 6px;' }, matches.length + ' due'));
+            cell.addEventListener('click', function () { selectedCalDate = iso; renderApp(); });
+            cal.appendChild(cell);
+          }
+          card.appendChild(cal);
+
+          const dayItems = active.filter(function (p) { return p.expiryDate === selectedCalDate; });
+          const sub = el('div', { style: 'margin-top:18px;' });
+          sub.appendChild(el('strong', { style: 'display:block; margin-bottom:8px; font-size:14px;' }, 'Items expiring on ' + selectedCalDate));
+          const list = el('div', { class: 'list-stack' });
+          dayItems.forEach(function (p) { list.appendChild(renderProductRow(p, true)); });
+          if (!dayItems.length) list.appendChild(el('p', { style: 'font-size:13px; color:var(--muted);' }, 'No items expiring on this date.'));
+          sub.appendChild(list);
+          card.appendChild(sub);
+          content.appendChild(card);
+        }
+
+        // TAB: NOTIFICATIONS / ALERTS
+        else if (db.activeTab === 'notifications') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 12px; font-size:16px;' }, 'Smart Expiry & Low-Stock Alerts'));
+          const urgent = active.filter(function (p) { return daysUntil(p.expiryDate) <= 7 || p.qty <= 1; })
+            .sort(function (a, b) { return daysUntil(a.expiryDate) - daysUntil(b.expiryDate); });
+          const list = el('div', { class: 'list-stack' });
+          urgent.forEach(function (p) { list.appendChild(renderProductRow(p, true)); });
+          if (!urgent.length) list.appendChild(el('p', { style: 'color:var(--muted); font-size:13px;' }, 'All clear! No expiring or low-stock alerts right now.'));
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: FAMILY CONNECT
+        else if (db.activeTab === 'family') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:16px;' }, 'Family Connect & Role Permissions'));
+          card.appendChild(el('p', { style: 'margin:0 0 14px; font-size:13px; color:var(--muted);' }, 'Share invite codes with family members without exposing your password. Viewer monitors safely; Manager can add/edit.'));
+          const form = el('form', { style: 'display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;' });
+          const nameIn = el('input', { type: 'text', required: 'true', placeholder: 'Family member name (e.g. Mom)', style: 'flex:1; min-width:180px;' });
+          const roleSel = el('select', { style: 'width:140px;' });
+          roleSel.appendChild(el('option', { value: 'Viewer' }, 'Viewer'));
+          roleSel.appendChild(el('option', { value: 'Manager' }, 'Manager'));
+          const subBtn = el('button', { type: 'submit', class: 'btn-primary' }, 'Generate Invite');
+          form.appendChild(nameIn);
+          form.appendChild(roleSel);
+          form.appendChild(subBtn);
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            db.familyInvites.unshift({ code: randomId('FAM-', 6), role: roleSel.value, memberName: nameIn.value.trim(), status: 'Invited' });
+            saveDB();
+            renderApp();
+          });
+          card.appendChild(form);
+
+          const list = el('div', { class: 'list-stack' });
+          db.familyInvites.forEach(function (inv) {
+            const r = el('div', { class: 'row-card' });
+            r.appendChild(el('div', {}, inv.memberName + ' · Code: ' + inv.code));
+            r.appendChild(el('span', { class: 'badge b-safe' }, inv.role + ' · ' + inv.status));
+            list.appendChild(r);
+          });
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: PARENT CARE
+        else if (db.activeTab === 'parent') {
+          const expCnt = db.parentItems.filter(function (i) { return i.daysLeft < 0; }).length;
+          const urgCnt = db.parentItems.filter(function (i) { return i.daysLeft >= 0 && i.daysLeft <= 3; }).length;
+          const traffic = expCnt > 0 ? ['RED — Attention Needed', 'b-expired'] : urgCnt > 0 ? ['YELLOW — Items Due Soon', 'b-soon'] : ['GREEN — All Fresh', 'b-safe'];
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('span', { class: 'badge ' + traffic[1], style: 'margin-bottom:10px;' }, traffic[0]));
+          card.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:16px;' }, 'Parent Care Remote Monitor (Amma · Bengaluru)'));
+          const list = el('div', { class: 'list-stack' });
+          db.parentItems.forEach(function (it) {
+            const cls = classify(it.daysLeft);
+            const r = el('div', { class: 'row-card' });
+            r.appendChild(el('div', {}, it.name + ' (' + it.category + ' · ' + it.location + ')'));
+            r.appendChild(el('span', { class: 'badge ' + cls.badge }, cls.label));
+            list.appendChild(r);
+          });
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: SHOPPING LIST
+        else if (db.activeTab === 'shopping') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 12px; font-size:16px;' }, 'Household Shopping List'));
+          const form = el('form', { style: 'display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;' });
+          const inp = el('input', { type: 'text', required: 'true', placeholder: 'Add grocery or medicine to buy...', style: 'flex:1;' });
+          form.appendChild(inp);
+          form.appendChild(el('button', { type: 'submit', class: 'btn-primary' }, 'Add Item'));
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            store.shopping.unshift({ id: 's_' + Date.now(), name: inp.value.trim(), category: 'General', done: false });
+            saveDB();
+            renderApp();
+          });
+          card.appendChild(form);
+
+          const list = el('div', { class: 'list-stack' });
+          store.shopping.forEach(function (it) {
+            const r = el('div', { class: 'row-card' });
+            const lbl = el('span', { style: it.done ? 'text-decoration:line-through; opacity:0.6;' : 'font-weight:600;' }, it.name);
+            const acts = el('div', { style: 'display:flex; gap:6px;' });
+            const tog = el('button', { type: 'button', class: 'btn-sm' }, it.done ? 'Undo' : 'Purchased');
+            tog.addEventListener('click', function () { it.done = !it.done; saveDB(); renderApp(); });
+            const rem = el('button', { type: 'button', class: 'btn-sm btn-danger' }, 'Remove');
+            rem.addEventListener('click', function () {
+              store.shopping = store.shopping.filter(function (x) { return x.id !== it.id; });
+              saveDB();
+              renderApp();
+            });
+            acts.appendChild(tog);
+            acts.appendChild(rem);
+            r.appendChild(lbl);
+            r.appendChild(acts);
+            list.appendChild(r);
+          });
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: FRESHNESS AI
+        else if (db.activeTab === 'ai') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:16px;' }, 'Freshness AI Assistant (Offline Inventory Engine)'));
+          card.appendChild(el('p', { style: 'margin:0 0 14px; font-size:13px; color:var(--muted);' }, 'Reads only your tracked inventory records. Never recommends expired food or expired medicines.'));
+          const chips = el('div', { style: 'display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;' });
+          const qInput = el('input', { type: 'text', placeholder: 'Ask Freshness AI...', style: 'flex:1;' });
+
+          function runAiQuery(q) {
+            const ql = q.toLowerCase();
+            const safeList = active.filter(function (p) { return daysUntil(p.expiryDate) >= 0; });
+            const urgent = safeList.filter(function (p) { return daysUntil(p.expiryDate) <= 3; }).sort(function (a, b) { return daysUntil(a.expiryDate) - daysUntil(b.expiryDate); });
+            const expList = active.filter(function (p) { return daysUntil(p.expiryDate) < 0; });
+            let reply = '';
+            if (ql.includes('cook') || ql.includes('meal') || ql.includes('recipe')) {
+              const edible = safeList.filter(function (p) { return ['Vegetables', 'Fruits', 'Dairy', 'Packaged food'].includes(p.category); }).map(function (p) { return p.name; });
+              reply = edible.length ? 'Safe ingredients available: ' + edible.join(', ') + '. Prioritize items due within 3 days first.' : 'Add safe food items to generate meal suggestions.';
+            } else if (ql.includes('expired') || ql.includes('discard')) {
+              reply = expList.length ? 'Do NOT consume these expired items (inspect and discard safely): ' + expList.map(function (p) { return p.name; }).join(', ') + '.' : 'Great news — you currently have no expired products.';
+            } else {
+              reply = (urgent.length ? 'Priority items to use first: ' + urgent.map(function (p) { return p.name + ' (' + classify(daysUntil(p.expiryDate)).label + ')'; }).join(', ') + '. ' : 'Nothing expires in the next 3 days. ') +
+                (expList.length ? 'Expired items to discard: ' + expList.map(function (p) { return p.name; }).join(', ') + '.' : '');
+            }
+            db.aiHistory.unshift({ q: q, a: reply });
+            if (db.aiHistory.length > 8) db.aiHistory.length = 8;
+            saveDB();
+            renderApp();
+          }
+
+          ['What should I use first today?', 'What safe meals can I cook?', 'What is expired right now?'].forEach(function (preset) {
+            const b = el('button', { type: 'button', class: 'btn-sm btn-soft' }, preset);
+            b.addEventListener('click', function () { runAiQuery(preset); });
+            chips.appendChild(b);
+          });
+          card.appendChild(chips);
+
+          const form = el('form', { style: 'display:flex; gap:8px; margin-bottom:16px;' });
+          form.appendChild(qInput);
+          form.appendChild(el('button', { type: 'submit', class: 'btn-primary' }, 'Ask AI'));
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (qInput.value.trim()) runAiQuery(qInput.value.trim());
+          });
+          card.appendChild(form);
+
+          const hist = el('div', { class: 'list-stack' });
+          db.aiHistory.forEach(function (entry) {
+            const r = el('div', { class: 'row-card', style: 'flex-direction:column; align-items:flex-start;' });
+            r.appendChild(el('strong', { style: 'font-size:13px;' }, 'You: ' + entry.q));
+            r.appendChild(el('span', { style: 'font-size:13px; color:var(--muted);' }, 'Freshness AI: ' + entry.a));
+            hist.appendChild(r);
+          });
+          card.appendChild(hist);
+          content.appendChild(card);
+        }
+
+        // TAB: ANALYTICS
+        else if (db.activeTab === 'analytics') {
+          const consumed = store.products.filter(function (p) { return p.status === 'consumed'; });
+          const savedVal = consumed.reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+          const wasteVal = active.filter(function (p) { return daysUntil(p.expiryDate) < 0; }).reduce(function (s, p) { return s + (Number(p.price) || 0); }, 0);
+
+          const kpis = el('div', { class: 'kpi-grid' });
+          [
+            ['Total Tracked', store.products.length],
+            ['Saved / Consumed', consumed.length],
+            ['Est. Money Saved', money(savedVal)],
+            ['At-Risk / Expired Value', money(wasteVal)]
+          ].forEach(function (pair) {
+            const c = el('div', { class: 'card' });
+            c.appendChild(el('div', { class: 'kpi-lbl' }, pair[0]));
+            c.appendChild(el('div', { class: 'kpi-num' }, pair[1]));
+            kpis.appendChild(c);
+          });
+          content.appendChild(kpis);
+
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 12px; font-size:16px;' }, 'Category Breakdown'));
+          const counts = {};
+          active.forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
+          const maxC = Math.max(1, ...Object.values(counts));
+          Object.keys(counts).forEach(function (cat) {
+            const wrap = el('div', { style: 'margin-bottom:10px;' });
+            const lbl = el('div', { style: 'display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;' });
+            lbl.appendChild(el('span', {}, cat));
+            lbl.appendChild(el('strong', {}, counts[cat] + ' item(s)'));
+            const track = el('div', { class: 'bar-track' });
+            track.appendChild(el('div', { class: 'bar-fill', style: 'width:' + Math.round((counts[cat] / maxC) * 100) + '%;' }));
+            wrap.appendChild(lbl);
+            wrap.appendChild(track);
+            card.appendChild(wrap);
+          });
+          content.appendChild(card);
+        }
+
+        // TAB: CREATOR INSIGHTS
+        else if (db.activeTab === 'creator') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 8px; font-size:16px;' }, 'Creator Member Insights & Invite Links'));
+          card.appendChild(el('p', { style: 'margin:0 0 14px; font-size:13px; color:var(--muted);' },
+            'Registered members in this local browser instance: ' + db.users.length));
+          const form = el('form', { style: 'display:flex; gap:8px; margin-bottom:16px;' });
+          const lblIn = el('input', { type: 'text', required: 'true', placeholder: 'Link label (e.g. Extended Family)' });
+          form.appendChild(lblIn);
+          form.appendChild(el('button', { type: 'submit', class: 'btn-primary' }, 'Generate Link'));
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            db.creatorLinks.unshift({ code: randomId('FPK-JOIN-', 5), label: lblIn.value.trim(), uses: 0 });
+            saveDB();
+            renderApp();
+          });
+          card.appendChild(form);
+          const list = el('div', { class: 'list-stack' });
+          db.creatorLinks.forEach(function (lnk) {
+            const r = el('div', { class: 'row-card' });
+            r.appendChild(el('div', {}, lnk.label + ' · ?ref=' + lnk.code));
+            r.appendChild(el('span', { class: 'badge b-info' }, lnk.uses + ' join(s)'));
+            list.appendChild(r);
+          });
+          card.appendChild(list);
+          content.appendChild(card);
+        }
+
+        // TAB: SETTINGS
+        else if (db.activeTab === 'settings') {
+          const card = el('div', { class: 'card' });
+          card.appendChild(el('h3', { style: 'margin:0 0 14px; font-size:16px;' }, 'Account, Preferences & Portable Backup'));
+
+          const curField = el('div', { class: 'field', style: 'max-width:260px;' });
+          curField.appendChild(el('label', {}, 'Display Currency'));
+          const curSel = el('select');
+          ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'].forEach(function (c) {
+            const opt = el('option', { value: c }, c);
+            if (db.currency === c) opt.selected = true;
+            curSel.appendChild(opt);
+          });
+          curSel.addEventListener('change', function (e) { db.currency = e.target.value; saveDB(); renderApp(); });
+          curField.appendChild(curSel);
+          card.appendChild(curField);
+
+          const btns = el('div', { style: 'display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;' });
+          const expBtn = el('button', { type: 'button', class: 'btn-primary' }, 'Export Full JSON Backup');
+          expBtn.addEventListener('click', function () {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'freshness-pocket-keeper-full-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          });
+
+          const rstBtn = el('button', { type: 'button', class: 'btn-danger' }, 'Reset Entire Local Storage');
+          rstBtn.addEventListener('click', function () {
+            db = defaultDB();
+            saveDB();
+            syncRootView();
+          });
+
+          btns.appendChild(expBtn);
+          btns.appendChild(rstBtn);
+          card.appendChild(btns);
+          content.appendChild(card);
+        }
+      }
+
+      syncRootView();
+    })();
+  </script>
+</body>
+</html>

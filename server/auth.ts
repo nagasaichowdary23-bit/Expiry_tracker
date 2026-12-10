@@ -1,5 +1,9 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
+import { getApp, getApps, initializeApp, type App as FirebaseAdminApp } from 'firebase-admin/app';
+import { getAuth as getFirebaseAdminAuth } from 'firebase-admin/auth';
 import { db, nowIso } from './db.ts';
 import {
   generateAccountIdCandidate,
@@ -11,12 +15,33 @@ import {
 } from './security.ts';
 import { isValidTimezone } from './expiry.ts';
 
+function getFirebaseProjectId(): string | null {
+  try {
+    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (!fs.existsSync(configPath)) return null;
+    const raw = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as { projectId?: string };
+    if (!raw.projectId || raw.projectId === 'remixed-project-id') return null;
+    return raw.projectId;
+  } catch {
+    return null;
+  }
+}
+
+function getFirebaseAdminApp(): FirebaseAdminApp | null {
+  const projectId = getFirebaseProjectId();
+  if (!projectId) return null;
+  if (getApps().length > 0) return getApp();
+  return initializeApp({ projectId });
+}
+
 export interface AuthenticatedUser {
   id: string;
   accountId: string;
   fullName: string;
+  email: string | null;
   recoveryEmail: string | null;
   avatarUrl: string | null;
+  authProvider: 'password' | 'google';
   isCreator: boolean;
   createdAt: string;
 }
@@ -114,7 +139,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   const tokenHash = sha256(rawToken);
   const row = db
     .prepare(
-      `SELECT s.token_hash, s.expires_at, u.id, u.account_id, u.full_name, u.recovery_email, u.avatar_url, u.is_creator, u.created_at
+      `SELECT s.token_hash, s.expires_at, u.id, u.account_id, u.full_name, u.email, u.recovery_email, u.avatar_url, u.auth_provider, u.is_creator, u.created_at
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ?`
@@ -126,8 +151,10 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
         id: string;
         account_id: string;
         full_name: string;
+        email: string | null;
         recovery_email: string | null;
         avatar_url: string | null;
+        auth_provider: string | null;
         is_creator: number;
         created_at: string;
       }
@@ -148,8 +175,10 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
     id: row.id,
     accountId: row.account_id,
     fullName: row.full_name,
+    email: row.email ?? null,
     recoveryEmail: row.recovery_email,
     avatarUrl: row.avatar_url,
+    authProvider: row.auth_provider === 'google' ? 'google' : 'password',
     isCreator: Boolean(row.is_creator),
     createdAt: row.created_at,
   };
@@ -291,8 +320,10 @@ export function registerHandler(req: Request, res: Response): void {
       id: userId,
       accountId,
       fullName: cleanName,
+      email: null,
       recoveryEmail: null,
       avatarUrl: null,
+      authProvider: 'password',
       isCreator: Boolean(isCreatorInt),
       createdAt: now,
     },
@@ -317,8 +348,10 @@ export function loginHandler(req: Request, res: Response): void {
         account_id: string;
         full_name: string;
         password_hash: string;
+        email: string | null;
         recovery_email: string | null;
         avatar_url: string | null;
+        auth_provider: string | null;
         is_creator: number;
         failed_attempts: number;
         locked_until: string | null;
@@ -381,12 +414,204 @@ export function loginHandler(req: Request, res: Response): void {
       id: user.id,
       accountId: user.account_id,
       fullName: user.full_name,
+      email: user.email ?? null,
       recoveryEmail: user.recovery_email,
       avatarUrl: user.avatar_url,
+      authProvider: user.auth_provider === 'google' ? 'google' : 'password',
       isCreator: Boolean(user.is_creator),
       createdAt: user.created_at,
     },
     settings: getUserSettings(user.id),
+  });
+}
+
+export async function googleLoginHandler(req: Request, res: Response): Promise<void> {
+  const { idToken, timezone, currency, language, joinRef } = req.body ?? {};
+  if (typeof idToken !== 'string' || !idToken.trim()) {
+    res.status(400).json({ error: 'Google ID token is required.' });
+    return;
+  }
+
+  const adminApp = getFirebaseAdminApp();
+  if (!adminApp) {
+    res.status(503).json({ error: 'Google Sign-In is not configured on this server.' });
+    return;
+  }
+
+  let decoded: {
+    uid: string;
+    email?: string;
+    email_verified?: boolean;
+    name?: string;
+    picture?: string;
+  };
+  try {
+    decoded = await getFirebaseAdminAuth(adminApp).verifyIdToken(idToken.trim());
+  } catch (err) {
+    console.error('Firebase ID token verification failed:', err);
+    res.status(401).json({ error: 'Google authentication could not be verified. Please try again.' });
+    return;
+  }
+
+  if (!decoded.uid) {
+    res.status(401).json({ error: 'Invalid Google credential.' });
+    return;
+  }
+  if (decoded.email && decoded.email_verified === false) {
+    res.status(401).json({ error: 'Please use a verified Google email address.' });
+    return;
+  }
+
+  const now = nowIso();
+  const cleanEmail = decoded.email ? decoded.email.trim().toLowerCase() : null;
+  const fallbackName = cleanEmail ? cleanEmail.split('@')[0] : 'Freshness Member';
+  const cleanName = (decoded.name?.trim() || fallbackName).slice(0, 80);
+  const avatar = decoded.picture || null;
+
+  let existing = db
+    .prepare(`SELECT * FROM users WHERE google_uid = ?`)
+    .get(decoded.uid) as
+    | {
+        id: string;
+        account_id: string;
+        full_name: string;
+        email: string | null;
+        recovery_email: string | null;
+        avatar_url: string | null;
+        auth_provider: string | null;
+        is_creator: number;
+        created_at: string;
+      }
+    | undefined;
+
+  let isNewUser = false;
+
+  if (!existing) {
+    isNewUser = true;
+    let accountId = generateAccountIdCandidate();
+    for (let i = 0; i < 10; i++) {
+      const taken = db.prepare(`SELECT id FROM users WHERE account_id = ?`).get(accountId);
+      if (!taken) break;
+      accountId = generateAccountIdCandidate();
+    }
+
+    const userId = crypto.randomUUID();
+    const randomInternalSecret = crypto.randomBytes(32).toString('hex');
+    const recoveryCode = generateRecoveryCode();
+    const passwordHash = hashSecret(randomInternalSecret);
+    const recoveryCodeHash = hashSecret(recoveryCode);
+
+    const safeTz = typeof timezone === 'string' && isValidTimezone(timezone) ? timezone : 'UTC';
+    const safeCurrency =
+      typeof currency === 'string' && ['USD', 'INR', 'GBP', 'CAD', 'AUD', 'EUR'].includes(currency)
+        ? currency
+        : 'USD';
+    const safeLang =
+      typeof language === 'string' && ['en', 'hi', 'es', 'fr'].includes(language) ? language : 'en';
+
+    const cleanJoinRef = typeof joinRef === 'string' ? joinRef.trim().toUpperCase() : '';
+    let matchedLink: { id: string; code: string } | undefined;
+    if (cleanJoinRef) {
+      matchedLink = db
+        .prepare(`SELECT id, code FROM creator_links WHERE UPPER(code) = ? AND is_active = 1`)
+        .get(cleanJoinRef) as { id: string; code: string } | undefined;
+    }
+
+    const creatorRow = db.prepare(`SELECT COUNT(*) as cnt FROM users WHERE is_creator = 1`).get() as { cnt: number };
+    const totalUsersRow = db.prepare(`SELECT COUNT(*) as cnt FROM users`).get() as { cnt: number };
+    const envPasscodeSet = Boolean(process.env.CREATOR_PASSCODE && process.env.CREATOR_PASSCODE.trim().length > 0);
+    const isCreatorInt =
+      creatorRow.cnt === 0 && totalUsersRow.cnt === 0 && !cleanJoinRef && !envPasscodeSet ? 1 : 0;
+
+    db.prepare(
+      `INSERT INTO users (id, account_id, full_name, password_hash, recovery_code_hash, recovery_email, avatar_url, google_uid, email, auth_provider, is_creator, joined_via_link_code, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'google', ?, ?, ?, ?)`
+    ).run(
+      userId,
+      accountId,
+      cleanName,
+      passwordHash,
+      recoveryCodeHash,
+      cleanEmail,
+      avatar,
+      decoded.uid,
+      cleanEmail,
+      isCreatorInt,
+      matchedLink ? matchedLink.code : null,
+      now,
+      now
+    );
+
+    if (matchedLink) {
+      db.prepare(`UPDATE creator_links SET uses_count = uses_count + 1 WHERE id = ?`).run(matchedLink.id);
+    }
+
+    db.prepare(
+      `INSERT INTO user_settings (user_id, timezone, currency, language)
+       VALUES (?, ?, ?, ?)`
+    ).run(userId, safeTz, safeCurrency, safeLang);
+
+    db.prepare(
+      `INSERT INTO shopping_lists (id, owner_user_id, name, created_at)
+       VALUES (?, ?, ?, ?)`
+    ).run(crypto.randomUUID(), userId, 'Household Shopping List', now);
+
+    db.prepare(
+      `INSERT INTO activity_logs (id, user_id, actor_user_id, action, entity_type, entity_id, summary, origin_timezone, created_at)
+       VALUES (?, ?, ?, 'account_created', 'user', ?, ?, ?, ?)`
+    ).run(
+      crypto.randomUUID(),
+      userId,
+      userId,
+      userId,
+      `Created Freshness Pocket Keeper account via Google (${accountId}).`,
+      safeTz,
+      now
+    );
+
+    existing = {
+      id: userId,
+      account_id: accountId,
+      full_name: cleanName,
+      email: cleanEmail,
+      recovery_email: cleanEmail,
+      avatar_url: avatar,
+      auth_provider: 'google',
+      is_creator: isCreatorInt,
+      created_at: now,
+    };
+  } else {
+    db.prepare(
+      `UPDATE users SET email = COALESCE(?, email), avatar_url = COALESCE(?, avatar_url), updated_at = ? WHERE id = ?`
+    ).run(cleanEmail, avatar, now, existing.id);
+  }
+
+  const sessionToken = generateSessionToken();
+  const tokenHash = sha256(sessionToken);
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);
+
+  db.prepare(
+    `INSERT INTO sessions (token_hash, user_id, expires_at, user_agent, created_at)
+     VALUES (?, ?, ?, ?, ?)`
+  ).run(tokenHash, existing.id, expiresAt.toISOString(), String(req.headers['user-agent'] || ''), now);
+
+  setSessionCookie(req, res, sessionToken, expiresAt);
+
+  res.json({
+    sessionToken,
+    isNewUser,
+    user: {
+      id: existing.id,
+      accountId: existing.account_id,
+      fullName: existing.full_name,
+      email: existing.email ?? cleanEmail,
+      recoveryEmail: existing.recovery_email,
+      avatarUrl: existing.avatar_url ?? avatar,
+      authProvider: 'google',
+      isCreator: Boolean(existing.is_creator),
+      createdAt: existing.created_at,
+    },
+    settings: getUserSettings(existing.id),
   });
 }
 
@@ -524,15 +749,24 @@ export function updateRecoverySettingsHandler(req: AuthRequest, res: Response): 
 export function deleteAccountHandler(req: AuthRequest, res: Response): void {
   if (!req.authUser) return;
   const { password } = req.body ?? {};
-  if (typeof password !== 'string' || !password) {
-    res.status(400).json({ error: 'Please confirm your password to delete your account.' });
+  if (typeof password !== 'string' || !password.trim()) {
+    res.status(400).json({ error: 'Please confirm deletion before continuing.' });
     return;
   }
-  const row = db.prepare(`SELECT password_hash FROM users WHERE id = ?`).get(req.authUser.id) as {
+  const row = db
+    .prepare(`SELECT password_hash, auth_provider FROM users WHERE id = ?`)
+    .get(req.authUser.id) as {
     password_hash: string;
+    auth_provider: string | null;
   };
-  if (!verifySecret(password, row.password_hash)) {
-    res.status(401).json({ error: 'Incorrect password.' });
+  const isGoogle = row.auth_provider === 'google';
+  const confirmedByAccountId = isGoogle && password.trim().toUpperCase() === req.authUser.accountId;
+  if (!confirmedByAccountId && !verifySecret(password, row.password_hash)) {
+    res.status(401).json({
+      error: isGoogle
+        ? `Enter your Account ID (${req.authUser.accountId}) to confirm account deletion.`
+        : 'Incorrect password.',
+    });
     return;
   }
 

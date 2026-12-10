@@ -27,6 +27,9 @@ db.exec(`
     recovery_code_hash TEXT NOT NULL,
     recovery_email TEXT,
     avatar_url TEXT,
+    google_uid TEXT,
+    email TEXT,
+    auth_provider TEXT NOT NULL DEFAULT 'password',
     is_creator INTEGER NOT NULL DEFAULT 0,
     joined_via_link_code TEXT,
     failed_attempts INTEGER NOT NULL DEFAULT 0,
@@ -234,6 +237,16 @@ if (!userColumns.some((col) => col.name === 'is_creator')) {
 if (!userColumns.some((col) => col.name === 'joined_via_link_code')) {
   db.exec(`ALTER TABLE users ADD COLUMN joined_via_link_code TEXT`);
 }
+if (!userColumns.some((col) => col.name === 'google_uid')) {
+  db.exec(`ALTER TABLE users ADD COLUMN google_uid TEXT`);
+}
+if (!userColumns.some((col) => col.name === 'email')) {
+  db.exec(`ALTER TABLE users ADD COLUMN email TEXT`);
+}
+if (!userColumns.some((col) => col.name === 'auth_provider')) {
+  db.exec(`ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'password'`);
+}
+db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_uid ON users(google_uid) WHERE google_uid IS NOT NULL;`);
 
 export function nowIso(): string {
   return new Date().toISOString();

@@ -326,6 +326,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Password & Recovery */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {user.authProvider === 'google' ? (
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-2.5">
+            <h2 className="font-display text-base font-bold text-slate-900 dark:text-zinc-100">
+              Google Sign-In Connected
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+              Your workspace signs in with your verified Google Account ({user.email || 'Connected'}). Your generated Account ID (<span className="font-mono font-semibold">{user.accountId}</span>) is also ready for Family Connect invitations.
+            </p>
+          </div>
+        ) : (
         <form
           onSubmit={handlePasswordChange}
           className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3"
@@ -366,6 +376,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Update Password
           </button>
         </form>
+        )}
 
         <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">
           <h2 className="font-display text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
@@ -480,11 +491,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
         <div className="flex flex-col sm:flex-row gap-3">
           <input
-            type="password"
+            type={user.authProvider === 'google' ? 'text' : 'password'}
             required
             value={deletePwd}
             onChange={(e) => setDeletePwd(e.target.value)}
-            placeholder="Enter password to confirm"
+            placeholder={
+              user.authProvider === 'google'
+                ? `Enter your Account ID (${user.accountId}) to confirm`
+                : 'Enter password to confirm'
+            }
             className="flex-1 rounded-xl border border-rose-200 dark:border-rose-800 bg-white dark:bg-zinc-950 px-3.5 py-2 text-sm"
           />
           <button

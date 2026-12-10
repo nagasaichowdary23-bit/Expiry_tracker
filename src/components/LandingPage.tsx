@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   ChevronDown,
+  Download,
   Globe,
   Menu,
   Moon,
@@ -24,6 +25,7 @@ interface LandingPageProps {
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
+  onOpenDemo: () => void;
 }
 
 const FAQS = [
@@ -53,10 +55,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   theme,
   onToggleTheme,
   onOpenAuth,
+  onOpenDemo,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [previewTab, setPreviewTab] = useState<'expiry' | 'alerts' | 'family'>('expiry');
 
   const [contactName, setContactName] = useState('');
   const [contactInfo, setContactInfo] = useState('');
@@ -106,18 +108,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#features" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
-              How It Works
-            </a>
             <a href="#family-connect" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
               Family Connect
             </a>
             <a href="#freshness-ai" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
               Freshness AI
             </a>
-            <a href="#about" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
-              About Us
-            </a>
+            <button
+              type="button"
+              onClick={onOpenDemo}
+              className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Interactive Demo
+            </button>
             <a href="#contact" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors whitespace-nowrap shrink-0">
               Contact
             </a>
@@ -136,7 +139,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => onOpenAuth('register')}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Get Started
+              Open Actual App
             </button>
           </div>
 
@@ -154,9 +157,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="lg:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-6 py-4 space-y-3">
             <div className="grid grid-cols-2 gap-3 text-sm font-medium text-slate-700 dark:text-zinc-200">
               <a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
               <a href="#family-connect" onClick={() => setMobileMenuOpen(false)}>Family Connect</a>
               <a href="#freshness-ai" onClick={() => setMobileMenuOpen(false)}>Freshness AI</a>
+              <button
+                type="button"
+                className="text-left"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenDemo();
+                }}
+              >
+                Interactive Demo
+              </button>
               <a href="#about" onClick={() => setMobileMenuOpen(false)}>About Us</a>
               <a href="#contact" onClick={() => setMobileMenuOpen(false)}>Contact</a>
             </div>
@@ -179,7 +191,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 }}
                 className="flex-1 rounded-xl bg-emerald-600 py-2 text-sm font-semibold text-white"
               >
-                Get Started
+                Open Actual App
               </button>
             </div>
           </div>
@@ -203,18 +215,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={() => onOpenAuth('register')}
+                onClick={() => onOpenAuth('login')}
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Get Started
+                Open Actual App
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <a
-                href="#features"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-6 py-3 text-sm font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                onClick={onOpenDemo}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-6 py-3 text-sm font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Explore Features
-              </a>
+                Try Interactive Demo
+              </button>
               <button
                 type="button"
                 onClick={onToggleTheme}
@@ -226,9 +239,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-zinc-400">
-              <span>Account ID sign-in (no phone or email required)</span>
+              <span>Sign in with Google or Account ID</span>
               <span aria-hidden="true">·</span>
-              <span>Global timezones &amp; currencies</span>
+              <span>Separate browser Demo sandbox</span>
               <span aria-hidden="true">·</span>
               <span>Installable PWA</span>
             </div>
@@ -253,151 +266,62 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        {/* Interactive Product, Notification & Family Preview */}
-        <div className="mt-12 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 lg:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200 dark:border-zinc-800">
+        {/* Clean Split: Interactive Demo vs Actual App */}
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 lg:p-8 flex flex-col justify-between">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-zinc-100">
-                Interactive Platform Preview
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                Sample Environment · No Sign-In Required
+              </p>
+              <h2 className="mt-2 font-display text-xl font-bold text-slate-900 dark:text-zinc-100">
+                Interactive Demo Sandbox
               </h2>
-              <p className="text-sm text-slate-500 dark:text-zinc-400">
-                Explore how expiry tracking, smart alerts, and Parent Care monitoring work inside the app.
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                Explore pre-loaded household items, expiry alerts, Parent Care status switching, and shopping checklists in a standalone demo view. Changes stay strictly in browser memory and never touch real accounts.
               </p>
             </div>
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-zinc-800 self-start">
+            <div className="mt-6">
               <button
                 type="button"
-                onClick={() => setPreviewTab('expiry')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  previewTab === 'expiry'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
-                    : 'text-slate-600 dark:text-zinc-400'
-                }`}
+                onClick={onOpenDemo}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-slate-800 dark:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
               >
-                Product Cards
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewTab('alerts')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  previewTab === 'alerts'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
-                    : 'text-slate-600 dark:text-zinc-400'
-                }`}
-              >
-                Expiry Notifications
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewTab('family')}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                  previewTab === 'family'
-                    ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 shadow-xs'
-                    : 'text-slate-600 dark:text-zinc-400'
-                }`}
-              >
-                Parent Care View
+                Launch Interactive Demo
+                <ArrowRight className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {previewTab === 'expiry' && (
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-              {[
-                {
-                  name: 'Fresh Baby Spinach',
-                  meta: 'Vegetables · Refrigerator · 250 g',
-                  status: 'Expiring today',
-                  tone: 'text-amber-700 dark:text-amber-400',
-                  note: 'Inspect leaves before cooking',
-                },
-                {
-                  name: 'Organic Whole Milk',
-                  meta: 'Dairy · Refrigerator · 1 L',
-                  status: 'Expires in 2 days',
-                  tone: 'text-orange-700 dark:text-orange-400',
-                  note: 'Scheduled 3-day & 1-day alerts',
-                },
-                {
-                  name: 'Vitamin D3 2000 IU',
-                  meta: 'Medicines · Medicine cabinet · 1 bottle',
-                  status: 'Safe · 45 days left',
-                  tone: 'text-emerald-700 dark:text-emerald-400',
-                  note: 'Stored away from moisture',
-                },
-              ].map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/70 dark:bg-zinc-950/60 transition-transform duration-150 hover:-translate-y-0.5"
-                >
-                  <p className="text-xs text-slate-500 dark:text-zinc-400">{item.meta}</p>
-                  <h3 className="mt-1.5 font-display text-base font-semibold text-slate-900 dark:text-zinc-100">
-                    {item.name}
-                  </h3>
-                  <p className={`mt-2 text-xs font-semibold tabular-nums ${item.tone}`}>{item.status}</p>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{item.note}</p>
-                </div>
-              ))}
+          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-white dark:bg-zinc-900 p-6 lg:p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                Production Workspace · Persistent Database
+              </p>
+              <h2 className="mt-2 font-display text-xl font-bold text-slate-900 dark:text-zinc-100">
+                Actual Freshness App
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                Sign in with your Google Account or create a privacy-first Account ID (6+ character password) to save real products, scan barcodes, connect family households globally, and ask Freshness AI.
+              </p>
             </div>
-          )}
-
-          {previewTab === 'alerts' && (
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                {
-                  title: '7 Days Before Expiry · Greek Yogurt',
-                  body: 'Automated schedule reminds you one week ahead so you can plan meals without last-minute waste.',
-                },
-                {
-                  title: '1 Day Before Expiry · Family Care Alert',
-                  body: 'When enabled by your parent, urgent 24-hour expiry alerts notify connected family viewers automatically.',
-                },
-              ].map((n) => (
-                <div
-                  key={n.title}
-                  className="flex items-start gap-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/70 dark:bg-zinc-950/60"
-                >
-                  <Bell className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">{n.title}</h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">{n.body}</p>
-                  </div>
-                </div>
-              ))}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer"
+              >
+                Sign In (Google or Account ID)
+                <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="rounded-xl border border-slate-200 dark:border-zinc-700 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                Create Account
+              </button>
             </div>
-          )}
-
-          {previewTab === 'family' && (
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/70 dark:bg-zinc-950/60">
-                <p className="text-xs text-slate-500 dark:text-zinc-400">Parent Account · Bengaluru (IST)</p>
-                <p className="mt-1 font-display font-semibold text-slate-900 dark:text-zinc-100">
-                  Status: YELLOW · Attention Needed
-                </p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-                  2 products nearing expiry within 3 days
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/70 dark:bg-zinc-950/60">
-                <p className="text-xs text-slate-500 dark:text-zinc-400">Child Viewer · Seattle (PST)</p>
-                <p className="mt-1 font-display font-semibold text-slate-900 dark:text-zinc-100">
-                  Role: Viewer (Read-Only)
-                </p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-                  Timestamps shown in Seattle time + parent&apos;s IST time
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/70 dark:bg-zinc-950/60">
-                <p className="text-xs text-slate-500 dark:text-zinc-400">Privacy Controls</p>
-                <p className="mt-1 font-display font-semibold text-slate-900 dark:text-zinc-100">
-                  Separate Accounts
-                </p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
-                  No shared passwords; owner can revoke access anytime
-                </p>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 
@@ -746,6 +670,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <a href="#family-connect" className="hover:text-emerald-600">Family Connect</a>
             <a href="#freshness-ai" className="hover:text-emerald-600">Freshness AI</a>
             <a href="#contact" className="hover:text-emerald-600">Contact</a>
+            <a
+              href="/api/download-html"
+              download="freshness-pocket-keeper.html"
+              className="inline-flex items-center gap-1.5 hover:text-emerald-600"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download HTML
+            </a>
+            <a
+              href="/api/download-pdf"
+              download="freshness-pocket-keeper.pdf"
+              className="inline-flex items-center gap-1.5 hover:text-emerald-600"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Download PDF
+            </a>
             <button
               type="button"
               onClick={onToggleTheme}

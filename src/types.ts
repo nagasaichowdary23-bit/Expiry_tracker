@@ -2,8 +2,10 @@ export interface UserProfile {
   id: string;
   accountId: string;
   fullName: string;
+  email?: string | null;
   recoveryEmail: string | null;
   avatarUrl: string | null;
+  authProvider?: 'password' | 'google';
   isCreator?: boolean;
   createdAt: string;
 }

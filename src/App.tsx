@@ -18,11 +18,13 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest, setMemoryToken } from './api.ts';
+import { signOutFirebase } from './firebase.ts';
 import { t } from './i18n.ts';
 import type { CreatorStatus, FamilyGroup, FamilyRole, Product, UserProfile, UserSettings } from './types.ts';
 import { BrandMark } from './components/BrandMark.tsx';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
+import { DemoWorkspace } from './components/DemoWorkspace.tsx';
 import { AuthModal } from './components/AuthModal.tsx';
 import { DashboardView } from './components/DashboardView.tsx';
 import { InventoryView } from './components/InventoryView.tsx';
@@ -69,6 +71,10 @@ export default function App() {
   const [pendingCreatorIntent, setPendingCreatorIntent] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('creator') === '1';
+  });
+  const [demoMode, setDemoMode] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('demo') === '1' || window.location.pathname === '/demo';
   });
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register' | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -229,6 +235,10 @@ export default function App() {
     setActiveOwnerName(u.fullName);
     setParentCareOwnerId(u.id);
     setAuthModalMode(null);
+    setDemoMode(false);
+    if (window.location.pathname === '/demo' || window.location.search.includes('demo=1')) {
+      window.history.replaceState({}, '', '/');
+    }
     if (pendingJoinRef) {
       setPendingJoinRef(null);
       window.history.replaceState({}, '', window.location.pathname);
@@ -245,7 +255,10 @@ export default function App() {
 
   const handleLogout = async () => {
     try {
-      await apiRequest('/api/auth/logout', { method: 'POST' });
+      await Promise.all([
+        apiRequest('/api/auth/logout', { method: 'POST' }),
+        signOutFirebase(),
+      ]);
     } catch {
       // ignore
     }
@@ -256,6 +269,21 @@ export default function App() {
     setProducts([]);
     setFamilyGroups([]);
     setActiveTab('dashboard');
+  };
+
+  const openDemo = () => {
+    setDemoMode(true);
+    setAuthModalMode(null);
+    if (!window.location.search.includes('demo=1')) {
+      window.history.pushState({}, '', '/?demo=1');
+    }
+  };
+
+  const exitDemo = () => {
+    setDemoMode(false);
+    if (window.location.search.includes('demo=1') || window.location.pathname === '/demo') {
+      window.history.pushState({}, '', '/');
+    }
   };
 
   const toggleTheme = async () => {
@@ -286,11 +314,21 @@ export default function App() {
   if (!user || !settings) {
     return (
       <>
-        <LandingPage
-          theme={effectiveTheme}
-          onToggleTheme={() => void toggleTheme()}
-          onOpenAuth={(mode) => setAuthModalMode(mode)}
-        />
+        {demoMode ? (
+          <DemoWorkspace
+            theme={effectiveTheme}
+            onToggleTheme={() => void toggleTheme()}
+            onExitDemo={exitDemo}
+            onOpenActualApp={(mode) => setAuthModalMode(mode)}
+          />
+        ) : (
+          <LandingPage
+            theme={effectiveTheme}
+            onToggleTheme={() => void toggleTheme()}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
+            onOpenDemo={openDemo}
+          />
+        )}
         {authModalMode && (
           <AuthModal
             initialMode={authModalMode}
@@ -404,7 +442,7 @@ export default function App() {
               <Menu className="h-5 w-5" />
             </button>
             <span className="text-sm font-medium text-slate-500 dark:text-zinc-400 truncate">
-              {navItems.find((i) => i.id === activeTab)?.label}
+              Actual App · {navItems.find((i) => i.id === activeTab)?.label}
             </span>
           </div>
 

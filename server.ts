@@ -8,6 +8,7 @@ import {
   changePasswordHandler,
   deleteAccountHandler,
   getUserSettings,
+  googleLoginHandler,
   loginHandler,
   logoutHandler,
   recoverAccountHandler,
@@ -27,6 +28,7 @@ import { aiRouter } from './server/routes/ai.ts';
 import { barcodeRouter } from './server/routes/barcode.ts';
 import { settingsRouter } from './server/routes/settings.ts';
 import { creatorRouter } from './server/routes/creator.ts';
+import { buildFreshnessPdfBuffer } from './server/pdf.ts';
 
 async function startServer() {
   const app = express();
@@ -40,6 +42,7 @@ async function startServer() {
   const authLimiter = createRateLimiter(15 * 60_000, 40);
   app.post('/api/auth/register', authLimiter, registerHandler);
   app.post('/api/auth/login', authLimiter, loginHandler);
+  app.post('/api/auth/google', authLimiter, googleLoginHandler);
   app.post('/api/auth/recover', authLimiter, recoverAccountHandler);
   app.post('/api/auth/logout', requireAuth, logoutHandler);
   app.get('/api/auth/me', requireAuth, (req: AuthRequest, res) => {
@@ -63,6 +66,31 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'Freshness Pocket Keeper' });
+  });
+
+  app.get('/api/download-html', (_req, res) => {
+    const htmlPath = path.resolve(process.cwd(), 'public', 'freshness-pocket-keeper.html');
+    if (!fs.existsSync(htmlPath)) {
+      res.status(404).json({ error: 'Standalone HTML file not found.' });
+      return;
+    }
+    res.download(htmlPath, 'freshness-pocket-keeper.html');
+  });
+
+  app.get('/api/download-github-index', (_req, res) => {
+    const htmlPath = path.resolve(process.cwd(), 'public', 'freshness-pocket-keeper.html');
+    if (!fs.existsSync(htmlPath)) {
+      res.status(404).json({ error: 'GitHub Pages index.html file not found.' });
+      return;
+    }
+    res.download(htmlPath, 'index.html');
+  });
+
+  app.get('/api/download-pdf', (_req, res) => {
+    const pdfBuffer = buildFreshnessPdfBuffer();
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="freshness-pocket-keeper.pdf"');
+    res.send(pdfBuffer);
   });
 
   // Start background notification scheduler
